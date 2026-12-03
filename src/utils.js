@@ -1,4 +1,5 @@
-import { profile, experience, education, skills, papers, projects, articles } from "./resume";
+import { profile, experience, education, skills, papers, projects, articles, recentRepos, resumePdf } from "./resume";
+import { track } from "./analytics";
 
 // ---------- Shared UI state ----------
 let dialogueOpen = false;
@@ -13,8 +14,9 @@ const $ = (id) => document.getElementById(id);
 
 // ---------- Dialogue ----------
 // Types out HTML text node by node, so links and buttons are never rendered half-finished.
-export function displayDialogue({ title, text }, onDisplayEnd) {
+export function displayDialogue({ title, text }, onDisplayEnd, id) {
   closeDialogue(false);
+  if (id) track(`object/${id}`);
   dialogueOpen = true;
   onDialogueEnd = onDisplayEnd;
 
@@ -75,6 +77,7 @@ function renderResume() {
       <h1>${profile.name}</h1>
       <p class="subtitle">${profile.title} · ${profile.location}</p>
       <div class="contact">
+        <a class="contact-primary" href="${resumePdf}" download>Download PDF</a>
         <a href="mailto:${profile.email}">${profile.email}</a>
         ${ext(links.linkedin, "LinkedIn")}
         ${ext(links.github, "GitHub")}
@@ -133,6 +136,16 @@ function renderResume() {
         .join("")}
     </div>
 
+    <h3 class="subhead">Recently on GitHub</h3>
+    <ul class="articles">
+      ${recentRepos
+        .map(
+          (r) =>
+            `<li><span class="repo">${ext(r.href, r.name)}${r.description ? ` <em>${r.description}</em>` : ""}</span><span>${r.date}</span></li>`
+        )
+        .join("")}
+    </ul>
+
     <h2 id="resume-writing">Writing</h2>
     <ul class="articles">
       ${articles.map((a) => `<li>${ext(a.href, a.title)}<span>${a.date}</span></li>`).join("")}
@@ -164,6 +177,7 @@ let lastFocus = null;
 
 export function openResume(section = "top") {
   closeDialogue();
+  track("resume-opened");
   const overlay = $("resume-overlay");
   const content = $("resume-content");
   if (!content.innerHTML) content.innerHTML = renderResume();
@@ -190,6 +204,7 @@ export function initUi() {
   $("link-hf").href = links.huggingface;
   $("link-linkedin").href = links.linkedin;
   $("link-email").href = `mailto:${profile.email}`;
+  $("link-pdf").href = resumePdf;
 
   // Any element with data-open-resume (top bar, dialogue buttons) opens the panel.
   document.addEventListener("click", (e) => {
@@ -253,9 +268,4 @@ export function fadeHelpLater() {
   };
   addEventListener("keydown", fade, { once: true });
   addEventListener("pointerdown", fade, { once: true });
-}
-
-export function setCamScale(k) {
-  const resizeFactor = k.width() / k.height();
-  k.camScale(k.vec2(resizeFactor < 1 ? 1 : 1.5));
 }

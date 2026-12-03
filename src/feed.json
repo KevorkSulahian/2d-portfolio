@@ -1,0 +1,99 @@
+{
+  "articles": [
+    {
+      "title": "Can an LLM Program the Weights of a Lewam - Robot Policy?",
+      "href": "https://huggingface.co/blog/herooooooooo/can-an-llm-program-the-weights-of-a-lewam-robot-po",
+      "published": "2026-11-17"
+    },
+    {
+      "title": "Building richer data for Physical AI",
+      "href": "https://huggingface.co/blog/herooooooooo/building-richer-data-for-physical-ai",
+      "published": "2026-10-06"
+    },
+    {
+      "title": "Quantizing CLIP to W4A8 with NVIDIA ModelOpt",
+      "href": "https://huggingface.co/blog/herooooooooo/clip-as-w4a8",
+      "published": "2026-06-22"
+    },
+    {
+      "title": "How I Landed Multiple Senior LLM Engineer Offers (And The Brutal Reality of AI Interviews Right Now)",
+      "href": "https://huggingface.co/blog/herooooooooo/ai-engineer-job-offer",
+      "published": "2026-02-26"
+    },
+    {
+      "title": "Demystifying DeepSeekMath’s Data Pipeline: A FastText-Based Reproduction and Analysis",
+      "href": "https://huggingface.co/blog/herooooooooo/demystifying-deepseekmaths-data-pipeline-a-fasttex",
+      "published": "2025-06-01"
+    },
+    {
+      "title": "My Learning Journey: Understanding C",
+      "href": "https://huggingface.co/blog/herooooooooo/c-first-project",
+      "published": "2025-03-09"
+    },
+    {
+      "title": "Financial Analysis with Langchain and CrewAI Agents",
+      "href": "https://huggingface.co/blog/herooooooooo/financial-analysis-with-langchain-and-crewai",
+      "published": "2024-06-30"
+    },
+    {
+      "title": "Finetuning clip can be done locally with decent results (even if you are GPU poor).",
+      "href": "https://huggingface.co/blog/herooooooooo/clip-finetune",
+      "published": "2024-06-28"
+    },
+    {
+      "title": "Exploration of Job Application Automation with Data Scraping",
+      "href": "https://huggingface.co/blog/herooooooooo/automation-job-applications-with-python-and-ollama",
+      "published": "2024-05-10"
+    }
+  ],
+  "repos": [
+    {
+      "name": "behavior-vla-from-first-principles",
+      "href": "https://github.com/KevorkSulahian/behavior-vla-from-first-principles",
+      "description": "An executable, provenance-first book on vision-language-action robot policies: first principles, a reproduction of the 2025 BEHAVIOR Challenge winner, and LIBERO experiments",
+      "language": "Jupyter Notebook",
+      "stars": 1,
+      "pushed": "2026-12-03"
+    },
+    {
+      "name": "deep-ml",
+      "href": "https://github.com/KevorkSulahian/deep-ml",
+      "description": "My machine learning practice from Deep-ML: solutions, labs and progress.",
+      "language": "",
+      "stars": 0,
+      "pushed": "2026-11-24"
+    },
+    {
+      "name": "ML_journey",
+      "href": "https://github.com/KevorkSulahian/ML_journey",
+      "description": "This will be my own journey of me learning being better at ML ",
+      "language": "Jupyter Notebook",
+      "stars": 1,
+      "pushed": "2026-11-23"
+    },
+    {
+      "name": "lewam_richer",
+      "href": "https://github.com/KevorkSulahian/lewam_richer",
+      "description": "LeWAM rich-supervision research: verified Tool Hang data, Modal runtime, and staged grounding experiments",
+      "language": "Python",
+      "stars": 0,
+      "pushed": "2026-11-23"
+    },
+    {
+      "name": "FinMas_agentic-llm-for-better-results",
+      "href": "https://github.com/KevorkSulahian/FinMas_agentic-llm-for-better-results",
+      "description": "",
+      "language": "Jupyter Notebook",
+      "stars": 4,
+      "pushed": "2026-06-04"
+    },
+    {
+      "name": "Operationalizing-Evaluations",
+      "href": "https://github.com/KevorkSulahian/Operationalizing-Evaluations",
+      "description": "",
+      "language": "Python",
+      "stars": 0,
+      "pushed": "2026-02-10"
+    }
+  ]
+}

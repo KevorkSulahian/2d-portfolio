@@ -8,8 +8,16 @@
       name="description"
       content="Kevork Sulahian is an AI researcher and Staff ML & Physical AI engineer working on LLMs, Vision-Language-Action models and AI safety. Explore the interactive 2D portfolio or read the quick resume."
     />
+    <link rel="canonical" href="%VITE_SITE_URL%/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:title" content="Kevork Sulahian · Interactive portfolio" />
-    <meta property="og:description" content="Walk around my room or skip straight to my resume, projects, research and articles." />
+    <meta property="og:description" content="AI researcher & Staff ML / Physical AI engineer. Walk around my room or skip straight to my resume, projects, research and articles." />
+    <meta property="og:image" content="%VITE_SITE_URL%/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/og.png" />
     <link
       rel="icon"
       href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🕹️</text></svg>"
@@ -27,6 +35,7 @@
           <button class="pill pill-primary" data-open-resume="top" title="Quick resume (R)">
             Resume
           </button>
+          <a class="pill" id="link-pdf" download title="Download resume PDF">PDF</a>
           <button class="pill" data-open-resume="projects" title="Projects">Projects</button>
           <a class="pill" id="link-github" target="_blank" rel="noopener" title="GitHub">GitHub</a>
           <a class="pill" id="link-hf" target="_blank" rel="noopener" title="Hugging Face">Hugging Face</a>

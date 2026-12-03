@@ -1,3 +1,5 @@
+import feed from "./feed.json";
+
 // Single source of truth for resume content.
 // Update this file and both the in-game dialogues and the "Quick Resume" panel change.
 
@@ -173,17 +175,15 @@ export const projects = [
   },
 ];
 
-export const articles = [
-  { title: "Can an LLM Program the Weights of a LeWAM Robot Policy?", href: "https://huggingface.co/blog/herooooooooo/can-an-llm-program-the-weights-of-a-lewam-robot-po", date: "Nov 2026" },
-  { title: "Building richer data for Physical AI", href: "https://huggingface.co/blog/herooooooooo/building-richer-data-for-physical-ai", date: "Oct 2026" },
-  { title: "Quantizing CLIP to W4A8 with NVIDIA ModelOpt", href: "https://huggingface.co/blog/herooooooooo/clip-as-w4a8", date: "Jun 2026" },
-  { title: "How I Landed Multiple Senior LLM Engineer Offers", href: "https://huggingface.co/blog/herooooooooo/ai-engineer-job-offer", date: "Feb 2026" },
-  { title: "Demystifying DeepSeekMath's Data Pipeline: A FastText Reproduction", href: "https://huggingface.co/blog/herooooooooo/demystifying-deepseekmaths-data-pipeline-a-fasttex", date: "Jun 2025" },
-  { title: "My Learning Journey: Understanding C", href: "https://huggingface.co/blog/herooooooooo/c-first-project", date: "Mar 2025" },
-  { title: "Financial Analysis with LangChain and CrewAI Agents", href: "https://huggingface.co/blog/herooooooooo/financial-analysis-with-langchain-and-crewai", date: "Jun 2024" },
-  { title: "Fine-tuning CLIP locally (even if you are GPU poor)", href: "https://huggingface.co/blog/herooooooooo/clip-finetune", date: "Jun 2024" },
-  { title: "Job Application Automation with Data Scraping", href: "https://huggingface.co/blog/herooooooooo/automation-job-applications-with-python-and-ollama", date: "May 2024" },
-];
+// Articles and recent repos are pulled automatically by scripts/sync-feed.mjs.
+const fmt = (iso) =>
+  new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+
+export const articles = feed.articles.map((x) => ({ ...x, date: fmt(x.published) }));
+export const recentRepos = feed.repos.map((x) => ({ ...x, date: fmt(x.pushed) }));
+
+// The public PDF has the phone number removed.
+export const resumePdf = `${import.meta.env.BASE_URL}Kevork-Sulahian-Resume.pdf`.replace(/\/\/+/g, "/");
 
 const a = (href, label) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
 const btn = (section, label) => `<button class="inline-btn" data-open-resume="${section}">${label}</button>`;
@@ -196,7 +196,7 @@ export const dialogueData = {
   },
   resume: {
     title: "Resume",
-    text: `My resume is on the desk. Short version: Grid Dynamics now, 4+ years at SuperAnnotate (pre-seed to Series B) before that, an AAAI paper on LLM safety, and data science at Armenia's Ministry of Economy. You can ${btn("experience", "read the full resume")}, see my ${a(profile.links.linkedin, "LinkedIn")}, or email <a href="mailto:${profile.email}">${profile.email}</a>.`,
+    text: `My resume is on the desk. Short version: Grid Dynamics now, 4+ years at SuperAnnotate (pre-seed to Series B) before that, an AAAI paper on LLM safety, and data science at Armenia's Ministry of Economy. You can ${btn("experience", "read the full resume")}, ${a(resumePdf, "download the PDF")}, see my ${a(profile.links.linkedin, "LinkedIn")}, or email <a href="mailto:${profile.email}">${profile.email}</a>.`,
   },
   "cs-degree": {
     title: "Degrees",
@@ -217,6 +217,10 @@ export const dialogueData = {
   library: {
     title: "Bookshelf",
     text: `Papers and books. I co-authored ${a(papers[0].href, "Gaming the Answer Matcher")} (AAAI), which shows how LLM judges can be cheaply fooled. I also mentored K-Minds members at DataPoint Armenia. ${btn("research", "See my research")}`,
+  },
+  robot: {
+    title: "Robot lab",
+    text: `My Physical AI corner. At Grid Dynamics I'm working on a Vision-Language-Action model for autonomous heavy machinery that runs on NVIDIA Thor. On the side I build ${a(projects[1].href, "SafeTrace")} (runtime safety monitoring for robots), ${a(projects[2].href, "excavator scene review")}, and a ${a(projects[0].href, "hands-on book on VLA policies")}. Latest write-up: ${a(articles[0].href, articles[0].title)}.`,
   },
   bed: {
     title: "Bed",

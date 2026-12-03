@@ -1,7 +1,9 @@
 import "./style.css";
 import { dialogueData, welcome } from "./resume";
 import { k } from "./kaboomCtx";
-import { displayDialogue, fadeHelpLater, initUi, isUiOpen, setCamScale } from "./utils";
+import { displayDialogue, fadeHelpLater, initUi, isUiOpen } from "./utils";
+import { initAnalytics } from "./analytics";
+import { robotDataUrl } from "./robot";
 
 const scaleFactor = 4;
 
@@ -16,9 +18,18 @@ const labels = {
   tv: "TV",
   bed: "Bed",
   exit: "Exit",
+  robot: "Robot lab",
 };
 
+// Where the robot arm stands (map pixels, before scaling): empty floor in the right room.
+const ROBOT_POS = { x: 312, y: 141 };
+
+// The part of map.png that actually has the rooms in it (map pixels). The camera stays
+// inside this area so there's no big empty purple void on wide screens.
+const ROOM_BOUNDS = { x0: 16, y0: 40, x1: 364, y1: 188 };
+
 initUi();
+initAnalytics();
 fadeHelpLater();
 
 k.loadSprite("spritesheet", "./spritesheet.png", {
@@ -34,6 +45,7 @@ k.loadSprite("spritesheet", "./spritesheet.png", {
   },
 });
 k.loadSprite("map", "./map.png");
+k.loadSprite("robot", robotDataUrl());
 k.loadFont("monogram", "./monogram.ttf");
 
 k.setBackground(k.Color.fromHex("#311047"));
@@ -62,9 +74,32 @@ k.scene("main", async () => {
     if (isUiOpen()) return;
     if (lastClosed.name === name && k.time() - lastClosed.time < 0.8) return;
     stopAnims();
-    displayDialogue(dialogueData[name], () => {
-      lastClosed = { name, time: k.time() };
-    });
+    displayDialogue(
+      dialogueData[name],
+      () => {
+        lastClosed = { name, time: k.time() };
+      },
+      name
+    );
+  }
+
+  function addMarker(name, center) {
+    const marker = k.add([
+      k.text("!", { font: "monogram", size: 40 }),
+      k.color(245, 185, 66),
+      k.anchor("bot"),
+      k.pos(center.x, center.y - 4),
+      k.z(10),
+    ]);
+    const label = k.add([
+      k.text(labels[name] || name, { font: "monogram", size: 30 }),
+      k.color(255, 255, 255),
+      k.anchor("bot"),
+      k.pos(center.x, center.y - 40),
+      k.opacity(0),
+      k.z(11),
+    ]);
+    markers.push({ marker, label, center, phase: markers.length * 0.7 });
   }
 
   for (const layer of mapData.layers) {
@@ -80,27 +115,10 @@ k.scene("main", async () => {
         if (boundary.name && dialogueData[boundary.name]) {
           player.onCollide(boundary.name, () => openDialogue(boundary.name));
 
-          // Bobbing "!" marker always visible, name label shows when the player is nearby.
-          const center = k.vec2(
-            (boundary.x + boundary.width / 2) * scaleFactor,
-            boundary.y * scaleFactor
+          addMarker(
+            boundary.name,
+            k.vec2((boundary.x + boundary.width / 2) * scaleFactor, boundary.y * scaleFactor)
           );
-          const marker = k.add([
-            k.text("!", { font: "monogram", size: 40 }),
-            k.color(245, 185, 66),
-            k.anchor("bot"),
-            k.pos(center.x, center.y - 4),
-            k.z(10),
-          ]);
-          const label = k.add([
-            k.text(labels[boundary.name] || boundary.name, { font: "monogram", size: 30 }),
-            k.color(255, 255, 255),
-            k.anchor("bot"),
-            k.pos(center.x, center.y - 40),
-            k.opacity(0),
-            k.z(11),
-          ]);
-          markers.push({ marker, label, center, phase: markers.length * 0.7 });
         }
       }
       continue;
@@ -119,8 +137,46 @@ k.scene("main", async () => {
     }
   }
 
-  setCamScale(k);
-  k.onResize(() => setCamScale(k));
+  // Physical AI corner: the robot arm is solid at its base and opens a dialogue on contact.
+  map.add([
+    k.sprite("robot"),
+    k.pos(ROBOT_POS.x, ROBOT_POS.y),
+    k.area({ shape: new k.Rect(k.vec2(1, 11), 10, 10) }),
+    k.body({ isStatic: true }),
+    "robot",
+  ]);
+  player.onCollide("robot", () => openDialogue("robot"));
+  addMarker("robot", k.vec2((ROBOT_POS.x + 6) * scaleFactor, (ROBOT_POS.y + 1) * scaleFactor));
+
+  // ---------- Camera ----------
+  // Zoom so the rooms fill the screen nicely, then follow the player but never show
+  // more than a little empty space around the rooms.
+  let camScale = 1;
+  function updateCamScale() {
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const portrait = k.width() < k.height();
+    camScale = portrait
+      ? clamp(k.height() / 700, 0.9, 1.6) // phones: fill the height, camera follows sideways
+      : clamp(Math.min(k.width() / 1100, k.height() / 600), 1, 2.2);
+    k.camScale(k.vec2(camScale));
+  }
+  updateCamScale();
+  k.onResize(updateCamScale);
+
+  function clampAxis(target, min, max, view) {
+    if (max - min <= view) return (min + max) / 2;
+    return Math.min(max - view / 2, Math.max(min + view / 2, target));
+  }
+
+  function updateCamera() {
+    const viewW = k.width() / camScale;
+    const viewH = k.height() / camScale;
+    const p = player.worldPos();
+    // Keep the player a little above center so the dialogue box doesn't cover them.
+    const x = clampAxis(p.x, ROOM_BOUNDS.x0 * scaleFactor, ROOM_BOUNDS.x1 * scaleFactor, viewW);
+    const y = clampAxis(p.y + viewH * 0.12, ROOM_BOUNDS.y0 * scaleFactor, ROOM_BOUNDS.y1 * scaleFactor, viewH);
+    k.camPos(x, y);
+  }
 
   // ---------- Animation helpers ----------
   function face(dir) {
@@ -143,7 +199,7 @@ k.scene("main", async () => {
   let wasMovingByKey = false;
 
   k.onUpdate(() => {
-    k.camPos(player.worldPos().x, player.worldPos().y - 100);
+    updateCamera();
 
     // Markers bob; labels fade in when close.
     for (const m of markers) {
@@ -196,7 +252,7 @@ k.scene("main", async () => {
 
   if (!sessionStorage.getItem("welcomed")) {
     sessionStorage.setItem("welcomed", "1");
-    k.wait(0.4, () => displayDialogue(welcome, () => {}));
+    k.wait(0.4, () => displayDialogue(welcome, () => {}, "welcome"));
   }
 });
 
